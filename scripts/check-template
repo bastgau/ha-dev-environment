@@ -241,6 +241,14 @@ if command -v node > /dev/null 2>&1; then
   rejected="$(cd "$dest" && uvx --quiet --from "$prek" prek run commitlint --hook-stage commit-msg \
     --commit-msg-filename "$work/bad-message" 2>&1 || true)"
   grep -q 'subject-min-length' <<< "$rejected" || fail "the commit-msg hook does not apply .commitlintrc.mjs"
+  # The "ci" type is allowed, an unknown one is not (type-enum).
+  printf 'ci: check the commit message hook\n' > "$work/ci-message"
+  printf 'wip: check the commit message hook\n' > "$work/unknown-type-message"
+  (cd "$dest" && uvx --quiet --from "$prek" prek run commitlint --hook-stage commit-msg \
+    --commit-msg-filename "$work/ci-message" > /dev/null) || fail "the commit-msg hook rejects the ci type"
+  rejected="$(cd "$dest" && uvx --quiet --from "$prek" prek run commitlint --hook-stage commit-msg \
+    --commit-msg-filename "$work/unknown-type-message" 2>&1 || true)"
+  grep -q 'type-enum' <<< "$rejected" || fail "the commit-msg hook accepts a commit type outside .commitlintrc.mjs"
 else
   echo "node not found: commit-msg hook not run"
 fi
