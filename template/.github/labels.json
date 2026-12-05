@@ -35,9 +35,9 @@
     "description": "Maintenance or tooling change"
   },
   {
-    "name": "pr:ci",
+    "name": "pr:ci/cd",
     "color": "1d76db",
-    "description": "CI workflows or pipeline change"
+    "description": "CI/CD workflows or pipeline change"
   },
   {
     "name": "pr:release",

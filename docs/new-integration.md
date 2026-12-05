@@ -135,7 +135,7 @@ Not checked: whether `validate-for-hacs` requires a description or topics. HACS'
 
 ### 5.3 Labels (pull requests and issues)
 
-`.github/labels.json` holds the 15 reference labels: 9 `pr:*` (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`, `release`) and 6 `issue:*` (`bug`, `enhancement`, `triage`, `stale`, `question`, `documentation`). The `sync-labels.yml` workflow creates them, or updates their colour and description:
+`.github/labels.json` holds the 15 reference labels: 9 `pr:*` (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci/cd`, `release`) and 6 `issue:*` (`bug`, `enhancement`, `triage`, `stale`, `question`, `documentation`). The `sync-labels.yml` workflow creates them, or updates their colour and description:
 
 1. It runs on its own when a push changes `.github/labels.json` or `.github/workflows/sync-labels.yml`, so the push of the generated files normally triggers it (assumption from the `paths` filter, not run on a new repository).
 2. Otherwise run it by hand: Actions, "Sync labels", "Run workflow", or `gh workflow run sync-labels.yml --repo <owner>/ha-<domain>`.
