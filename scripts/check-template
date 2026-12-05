@@ -186,6 +186,9 @@ for template in (root / "ISSUE_TEMPLATE").glob("*.yml"):
     for name in re.findall(r'"([^"]+)"', used.group(1)):
         assert name in known, (template.name, name)
 PY
+# Every issue form sets the issue type GitHub applies to the issues it creates.
+grep -qx 'type: Bug' "$dest/.github/ISSUE_TEMPLATE/bug_report.yml" || fail "bug_report.yml does not set the Bug issue type"
+grep -qx 'type: Feature' "$dest/.github/ISSUE_TEMPLATE/feature_request.yml" || fail "feature_request.yml does not set the Feature issue type"
 # The issue extras and the seeded tests belong to the repository once created: a
 # new render keeps them, and the bug report picks the extras up.
 mkdir -p "$dest/.github"
