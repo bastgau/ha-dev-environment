@@ -56,7 +56,7 @@ Checked in `template/` on `main`:
 
 - **Environment**: `.devcontainer/` (Dockerfile, `devcontainer.json`, `.common-env`), `.envrc`, `.vscode/`, `pyproject.toml` (a `uv` project), `pyrightconfig.json`, `.yamllint`.
 - **Scripts** (`scripts/`, see `template/scripts/README.md`): `setup`, `lint`, `test`, `develop`, `update_requirements`, `clean_bruno_headers`.
-- **Quality gates**: `.pre-commit-config.yaml` and `.commitlintrc.mjs` (commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`; format `type: subject`, no body or footer).
+- **Quality gates**: `.pre-commit-config.yaml` and `.commitlintrc.mjs` (commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`; format `type: subject`, no body or footer).
 - **GitHub**: workflows `lint`, `test`, `release`, `stale`, `sync-labels`, `template-drift`, `template-update`, `validate-for-hacs`, `validate-with-hassfest`; `dependabot.yml`; issue templates; `.github/labels.json`.
 - **Claude Code**: `.claude/commands` (`create-develop-pull-request`, `create-main-pull-request`, `suggest-commit-title`) and `.mcp.json` (GitHub MCP server).
 - **Claude Code agents** (`.claude/agents/`, kept in step with the template by `copier update`, not seeded once): the pipeline of a feature is `ha-architect` (design, written in `docs/`) → `ha-developer` (code) → `ha-test-writer` (tests, coverage) → `ha-reviewer` (read-only review). `ha-ci-quality-guardian` runs the CI checks locally before a commit or pull request, `ha-release-manager` prepares a release, `ha-lookup` answers quick factual questions, and `ha-webdesigner` designs the brand images with the tooling in `docs/brand/` (`render.cjs`, `preview.py`, a README; the designs themselves are the project's own). The agents read a `CLAUDE.md` at the root of the repository for what the project does, its data source and its fixed decisions: the template does not generate one, write it for your integration.
@@ -135,7 +135,7 @@ Not checked: whether `validate-for-hacs` requires a description or topics. HACS'
 
 ### 5.3 Labels (pull requests and issues)
 
-`.github/labels.json` holds the 14 reference labels: 8 `pr:*` (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `release`) and 6 `issue:*` (`bug`, `enhancement`, `triage`, `stale`, `question`, `documentation`). The `sync-labels.yml` workflow creates them, or updates their colour and description:
+`.github/labels.json` holds the 15 reference labels: 9 `pr:*` (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`, `release`) and 6 `issue:*` (`bug`, `enhancement`, `triage`, `stale`, `question`, `documentation`). The `sync-labels.yml` workflow creates them, or updates their colour and description:
 
 1. It runs on its own when a push changes `.github/labels.json` or `.github/workflows/sync-labels.yml`, so the push of the generated files normally triggers it (assumption from the `paths` filter, not run on a new repository).
 2. Otherwise run it by hand: Actions, "Sync labels", "Run workflow", or `gh workflow run sync-labels.yml --repo <owner>/ha-<domain>`.
