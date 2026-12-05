@@ -25,4 +25,4 @@ updates:
     labels:
       - "pr:chore"
     commit-message:
-      prefix: "chore"
+      prefix: "ci"
