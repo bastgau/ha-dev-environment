@@ -43,6 +43,18 @@ Unless `CLAUDE.md` says otherwise:
 - **Attribute keys are English** `snake_case`; values coming from the source keep the source's language.
 - **Quality.** Everything typed (pyright), Google-style docstrings with every argument documented, tests without network access.
 
+## Home Assistant API notes
+
+Read in the source of `homeassistant` 2026.11.2, the version the template pins. Check them again against the pin of `pyproject.toml` when it moves.
+
+- **Schemas** use `probatio` (`import probatio`), not `voluptuous`: Home Assistant's own lint configuration bans voluptuous.
+- **`async_setup_entry` and `async_unload_entry` return `None`.** A custom integration that returns a boolean is tolerated (Home Assistant ignores it for custom integrations), but it is not what the core expects.
+- **Actions are registered in `async_setup`** (quality scale rule `action-setup`), not in `async_setup_entry`. A handler must be decorated with `@callback` or be a coroutine: any other synchronous function runs in a thread, and changes the data outside the event loop.
+- **A single-instance integration** sets `"single_config_entry": true` in `manifest.json`. An action finds its entry with `homeassistant.helpers.service.async_get_config_entry(hass, DOMAIN, None)`, which raises a `ServiceValidationError` when the entry is not loaded.
+- **`Store.async_delay_save` is a debounce**: each call pushes the write back to `delay` seconds after the last call, and the data function is evaluated when the write happens. The final write is tied to the stop of Home Assistant, not to unloading an entry: call `async_save` in `async_unload_entry`, or a reload inside the delay loses the last changes. `atomic_writes=True` avoids a truncated file.
+- **A `DataUpdateCoordinator` only runs while it has a listener.** Its timer starts with the first listener and stops with the last one, and "Enable polling for changes" turned off stops it too. For entities that are disabled by default, keep one permanent listener (`entry.async_on_unload(coordinator.async_add_listener(lambda: None))`). `async_update_listeners` refreshes the entities without moving the timer; `async_set_updated_data` restarts it.
+- **`_unrecorded_attributes` is a class attribute**: `Entity.__init_subclass__` reads it once per class, so a value set in `__init__` is ignored.
+
 ## Agents
 
 `.claude/agents/` holds the generic agents of the template. A feature goes `ha-architect` (design in `docs/`) → `ha-developer` (code) → `ha-test-writer` (tests and coverage) → `ha-reviewer` (read-only review). `ha-ci-quality-guardian` runs the CI checks before a commit or a pull request, `ha-release-manager` prepares a release, `ha-lookup` answers quick factual questions, `ha-webdesigner` designs the brand images.

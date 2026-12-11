@@ -15,7 +15,7 @@ What you run, in this order:
 2. `scripts/test` — pytest with one coverage gate per scope.
 3. Sanity checks that hassfest and HACS would otherwise catch in CI only:
    - `manifest.json`: required keys present, every `requirements` entry pinned with `==`, the version left as the template has it (the release workflow writes it from the tag).
-   - `strings.json` and every `translations/*.json` have the same keys; every translation key used in the code exists in `strings.json`.
+   - Every `translations/*.json` has the same keys as `translations/en.json`; every translation key used in the code exists in `translations/en.json`. A custom integration has no `strings.json`: Home Assistant reads only `translations/<language>.json` for it.
    - `hacs.json` is valid JSON.
 4. If `gh` is authenticated, the latest CI runs of the current branch (`gh run list --branch <branch>`, `gh run view <id> --log-failed`) to compare with the local result. If it is not, say so and carry on.
 

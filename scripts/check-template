@@ -178,6 +178,14 @@ assert hacs["name"] == "Demo" and hacs["homeassistant"] == "2026.11.0", hacs
 assert hacs["zip_release"] is True and hacs["filename"] == "demo.zip", hacs
 assert hacs["hacs"] == "2.0.0" and hacs["hide_default_branch"] is True, hacs
 PY
+# The HACS file ends with a newline (Prettier would rewrite it on the first lint otherwise).
+[ -z "$(tail -c 1 "$dest/hacs.json")" ] || fail "hacs.json does not end with a newline"
+# The Home Assistant notes of the shared context, the strings.json-free translation check, and the validation of pull requests to develop.
+grep -q 'probatio' "$dest/.claude/ha-integration.md" || fail ".claude/ha-integration.md lacks the Home Assistant API notes"
+grep -q 'has no .strings.json.' "$dest/.claude/agents/ha-ci-quality-guardian.md" || fail "ha-ci-quality-guardian still expects a strings.json"
+for validation in validate-for-hacs validate-with-hassfest; do
+  grep -q '^      - "develop"$' "$dest/.github/workflows/$validation.yml" || fail "$validation.yml does not run on pull requests to develop"
+done
 grep -qx '# Demo' "$dest/README.md" || fail "README.md does not name the integration"
 grep -q 'Demo integration' "$dest/README.md" || fail "README.md does not carry the description"
 # Every label an issue template applies must be one the labels workflow creates.
