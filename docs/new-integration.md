@@ -172,7 +172,7 @@ Releases are made with the button of `release.yml`: Actions, "Release", "Run wor
 
 The workflow creates the tag on the commit of the branch it runs on, publishes the release with notes generated from the pull requests, sets the manifest version, zips `custom_components/<domain>/` (without `*.md`, `*.bru` and `bruno/`) and attaches `<domain>.zip`. A release published by hand in the GitHub UI still works: the same workflow then only attaches the zip.
 
-A release made by the button starts no other workflow (GitHub does not start workflows from what `GITHUB_TOKEN` does), so `validate-for-hacs` and `validate-with-hassfest` do not run for it; they have already run on the push to `main`.
+A release made by the button starts no other workflow (GitHub does not start workflows from what `GITHUB_TOKEN` does), so `validate-with-hassfest` does not run for it; it has already run on the push to `main`, which is the only trigger of `validate-for-hacs`.
 
 ## 7. Staying in step with the template
 

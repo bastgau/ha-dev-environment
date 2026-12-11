@@ -183,9 +183,8 @@ PY
 # The Home Assistant notes of the shared context, the strings.json-free translation check, and the validation of pull requests to develop.
 grep -q 'probatio' "$dest/.claude/ha-integration.md" || fail ".claude/ha-integration.md lacks the Home Assistant API notes"
 grep -q 'has no .strings.json.' "$dest/.claude/agents/ha-ci-quality-guardian.md" || fail "ha-ci-quality-guardian still expects a strings.json"
-for validation in validate-for-hacs validate-with-hassfest; do
-  grep -q '^      - "develop"$' "$dest/.github/workflows/$validation.yml" || fail "$validation.yml does not run on pull requests to develop"
-done
+grep -q '^      - "develop"$' "$dest/.github/workflows/validate-with-hassfest.yml" || fail "validate-with-hassfest.yml does not run on pull requests to develop"
+! grep -q 'pull_request\|release:\|develop' "$dest/.github/workflows/validate-for-hacs.yml" || fail "validate-for-hacs.yml runs on more than main"
 grep -qx '# Demo' "$dest/README.md" || fail "README.md does not name the integration"
 grep -q 'Demo integration' "$dest/README.md" || fail "README.md does not carry the description"
 # Every label an issue template applies must be one the labels workflow creates.
