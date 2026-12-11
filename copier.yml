@@ -11,12 +11,13 @@ _external_data:
 # Seeded once, never overwritten: generated per repository (HA version dependent), or
 # owned by the repository once created (project-specific fields of the bug report,
 # the tests some repositories vendor from Home Assistant core, a first test to start from,
-# the README, the HACS file, the integration skeleton, the Lovelace card of `has_card` with its
+# the README, the project's CLAUDE.md, the HACS file, the integration skeleton, the Lovelace card of `has_card` with its
 # registration and test, and the local .env holding your token).
 # Patterns are gitignore-style: a bare name matches at any depth, so the README of the repository is anchored with a leading
 # slash. A bare README.md also swallowed scripts/README.md and docs/brand/README.md, which then never followed the template.
 _skip_if_exists:
   - /README.md
+  - /CLAUDE.md
   - hacs.json
   - custom_components/*/__init__.py
   - custom_components/*/manifest.json

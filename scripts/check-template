@@ -41,6 +41,10 @@ check_common() {
     grep -q "^name: $agent$" "$dest/.claude/agents/$agent.md" || fail "agent $agent does not carry its name"
   done
   ! grep -rqiE 'movie_showtimes|allocine|cinema' "$dest/.claude" || fail "a project-specific word is left in .claude"
+  # The shared Claude context follows the template; the project's CLAUDE.md, seeded once, imports it.
+  [ -f "$dest/.claude/ha-integration.md" ] || fail ".claude/ha-integration.md is missing"
+  grep -qx '@.claude/ha-integration.md' "$dest/CLAUDE.md" || fail "CLAUDE.md does not import .claude/ha-integration.md"
+  ! grep -q '{{\|{%' "$dest/CLAUDE.md" "$dest/.claude/ha-integration.md" || fail "a Jinja sequence is left in the Claude context"
   for brand in render.cjs preview.py README.md; do
     [ -f "$dest/docs/brand/$brand" ] || fail "docs/brand/$brand is missing"
   done
@@ -97,6 +101,7 @@ check_common "$dest"
 [ "$("$dest/scripts/test" --list-scopes)" = '["integration"]' ] || fail "unexpected test scopes (plain)"
 [ ! -e "$dest/.coveragerc-integration" ] || fail ".coveragerc-integration generated without a client"
 [ -z "$(find "$dest/custom_components" "$dest/tests" -mindepth 2 -type d ! -name __pycache__)" ] || fail "client folders generated without a client"
+grep -q 'No bundled API client' "$dest/.claude/ha-integration.md" || fail ".claude/ha-integration.md describes a client that does not exist"
 # Without has_card nothing of the card is generated, and the JavaScript lint is there but has nothing to check.
 [ ! -e "$dest/custom_components/demo/card.py" ] && [ ! -e "$dest/custom_components/demo/frontend" ] && [ ! -e "$dest/tests/test_card.py" ] \
   && [ ! -e "$dest/tests/test_card_js.py" ] && [ ! -e "$dest/tests/js" ] \
@@ -202,7 +207,7 @@ for seeded in __init__.py conftest.py test_integration_loads.py; do
   printf '"""Local %s."""\n' "$seeded" > "$dest/tests/$seeded"
 done
 printf 'GITHUB_PERSONAL_ACCESS_TOKEN=local\n' > "$dest/.devcontainer/.env"
-for seeded in README.md hacs.json custom_components/demo/__init__.py custom_components/demo/manifest.json; do
+for seeded in README.md CLAUDE.md hacs.json custom_components/demo/__init__.py custom_components/demo/manifest.json; do
   # JSON stays valid, in Prettier's own format: scripts/lint repo runs on this folder below.
   case "$seeded" in
     *.json) printf '{ "local": true }\n' > "$dest/$seeded" ;;
@@ -217,7 +222,7 @@ for seeded in __init__.py conftest.py test_integration_loads.py; do
   grep -qx "\"\"\"Local $seeded.\"\"\"" "$dest/tests/$seeded" || fail "a new render overwrote tests/$seeded"
 done
 grep -qx 'GITHUB_PERSONAL_ACCESS_TOKEN=local' "$dest/.devcontainer/.env" || fail "a new render overwrote .devcontainer/.env"
-for seeded in README.md hacs.json custom_components/demo/__init__.py custom_components/demo/manifest.json; do
+for seeded in README.md CLAUDE.md hacs.json custom_components/demo/__init__.py custom_components/demo/manifest.json; do
   grep -qxE "local $seeded|\{ \"local\": true \}" "$dest/$seeded" || fail "a new render overwrote $seeded"
 done
 mkdir -p "$dest/card" "$dest/custom_components/demo/pyclient/bruno"
@@ -267,6 +272,9 @@ for client_file in custom_components/demo/pydemo/__init__.py tests/demo/pydemo/_
   [ -f "$dest/$client_file" ] || fail "$client_file missing with a client"
 done
 grep -q 'custom_components.demo.pydemo' "$dest/tests/demo/pydemo/test_integration_loads.py" || fail "the client test does not name the client package"
+grep -q 'Bundled API client: .custom_components/demo/pydemo/., tested on its own in .tests/demo/pydemo.' "$dest/.claude/ha-integration.md" \
+  || fail ".claude/ha-integration.md does not name the client and its tests"
+grep -q 'currently 80 %' "$dest/.claude/ha-integration.md" || fail ".claude/ha-integration.md ignores coverage_fail_under"
 ! grep -q 'HomeAssistant' "$dest/tests/demo/pydemo/test_integration_loads.py" || fail "the client test starts Home Assistant"
 grep -qx "Copyright (c) 2024 Bastien Gautier" "$dest/LICENSE" || fail "LICENSE ignores copyright_year or author_name"
 grep -qx 'COVERAGE_FAIL_UNDER=80' "$dest/.devcontainer/.common-env" || fail ".common-env ignores coverage_fail_under"

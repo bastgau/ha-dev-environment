@@ -28,7 +28,7 @@ Finish with a report: blockers (if any), the proposed version and why, the relea
 
 Only when the caller explicitly asks you to commit — never as a side effect of preparing a release.
 
-- **Never on `develop` or `main`.** If the current branch is one of them, first create a topic branch off it (`git switch -c <type>/<short-topic>`, for example `feat/initial-implementation`), as `CLAUDE.md` requires. Pushing it and opening the PR stay with the user.
+- **Never on `develop` or `main`.** If the current branch is one of them, first create a topic branch off it (`git switch -c <type>/<short-topic>`, for example `feat/initial-implementation`), as `.claude/ha-integration.md` requires. Pushing it and opening the PR stay with the user.
 - **Split into coherent commits** (for example the client, the Home Assistant side, the tests, the agents and docs). Each commit must pass the hooks on its own, so order them so that nothing refers to code a later commit adds.
 - **Stage explicit paths only**, never `git add -A` or `git add .`. Never stage caches, `.coverage*`, runtime data under `config/`, `.env` files, secrets or temporary files. If a changed or untracked file looks like it should not be committed, leave it out and say so.
 - **Message** in the `.commitlintrc.mjs` format: `type: subject`, no scope, lowercase subject of 15–100 characters, no trailing period, and **no body and no footer**. Pass it with a single `-m`. No `Co-Authored-By` or other trailer: commitlint rejects them.
