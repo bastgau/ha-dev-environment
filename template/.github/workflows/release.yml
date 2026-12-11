@@ -2,8 +2,9 @@
 name: "Release"
 
 # Two ways to release, both ending with <domain>.zip attached to the release:
-# - the button: Actions > Release > Run workflow, on main. `bump` raises the latest
-#   stable vX.Y.Z tag (none yet: from v0.0.0), creates the tag on the commit of main and
+# - the button: Actions > Release > Run workflow, on main (a pre-release: on any branch).
+#   `bump` raises the latest stable vX.Y.Z tag (none yet: from v0.0.0), creates the tag on
+#   the commit of the branch it runs on and
 #   publishes the release with notes generated from the pull requests. `title` names it
 #   (default: Release vX.Y.Z). `prerelease` tags vX.Y.Z-betaN instead, marks the release
 #   as a pre-release (HACS offers it as a beta) and leaves the next stable version as it is;
@@ -46,12 +47,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: "Only from main"
+      - name: "Stable releases only from main"
         if: github.event_name == 'workflow_dispatch'
         shell: "bash"
+        env:
+          PRERELEASE: "${{ inputs.prerelease }}"
         run: |
-          if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::error::a release is made from main (got $GITHUB_REF)"
+          # A pre-release can be made from any branch (develop, a feature branch) to try it out.
+          if [ "$PRERELEASE" != true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::a stable release is made from main (got $GITHUB_REF); check prerelease to release another branch"
             exit 1
           fi
 
