@@ -118,6 +118,8 @@ done
 [ -f "$dest/.github/workflows/stale.yml" ] || fail "stale.yml is missing"
 [ -f "$dest/.github/workflows/sync-labels.yml" ] || fail "sync-labels.yml is missing"
 [ -f "$dest/.github/workflows/template-update.yml" ] || fail "template-update.yml is missing"
+grep -q "^  workflow_dispatch:" "$dest/.github/workflows/release.yml" || fail "release.yml has no release button"
+grep -q "^      prerelease:" "$dest/.github/workflows/release.yml" || fail "the release button of release.yml has no pre-release option"
 [ -x "$dest/scripts/sync-repo-settings" ] || fail "scripts/sync-repo-settings is missing or not executable"
 python3 -c "import json, sys; d = json.load(open(sys.argv[1])); assert d['default_branch']" "$dest/.github/repo-settings.json" \
   || fail "repo-settings.json is not a valid settings file"
