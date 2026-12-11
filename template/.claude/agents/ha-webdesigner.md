@@ -33,7 +33,7 @@ What the prompt leaves out, choose yourself and say so in your report; do not st
 
 1. **Three proposals**, genuinely different (distinct metaphor, palette and shape language — not three colourings of one drawing). When the brief imposes a concept, the three explore it in distinct ways. Each one: a simple mark that reads at 32 px and on both light and dark backgrounds, flat vector, no text inside the icon, at most 3 colours plus a background gradient, a landscape logo = mark + wordmark.
 2. Write SVG sources in `docs/brand/proposals/<letter>-<slug>/`: `icon.svg` (viewBox `0 0 512 512`), `logo.svg` (light) and `logo-dark.svg` (white wordmark), viewBox `0 0 W 240` with W fitted so the PNG has no empty margin. Wordmark font: Inter (it must be installed where you render; the PNG is what ships, so no font file goes into the repository).
-3. Render with `NODE_PATH=$(npm root -g) node docs/brand/render.cjs <dir>`, locally only if the check of the last section passes; otherwise, and always on nipogi, in the sandbox. Do not install anything. Then `python3 docs/brand/preview.py docs/brand/proposals` for the comparison sheet.
+3. Render with `NODE_PATH=$(npm root -g) node docs/brand/render.cjs <dir>`, locally only if the check of the last section passes; otherwise, and always on nipogi, the orchestrator renders in the sandbox (see the last section). Do not install anything. Then `python3 docs/brand/preview.py docs/brand/proposals` for the comparison sheet.
 4. **Look at the result** (Read the PNGs) and fix what you see: clipped text, overlapping shapes, unreadable detail at small size. Verify with PIL that each PNG has the expected size (icon 256 and 512 px; logo 240 px high, 480 px for `@2x`) and that its alpha bounding box touches the edges (trimmed). Do not report a design you have not looked at.
 5. Report in French, concisely: the three proposals (name, concept, palette, one-line trade-off each), the path of `docs/brand/proposals/preview.png`, and what is verified (sizes, trim, visual check) versus assumed (fallback rules). Recommend one, briefly. Stop there and wait for the user's choice.
 
@@ -55,25 +55,23 @@ python3 -c "import PIL"
 
 If all three succeed, render locally as in the method: no sandbox, no temporary branch, no GitHub token in an external workspace. If one fails, say which one and use the sandbox as below.
 
-**You do not create or destroy the sandbox: the orchestrator that calls you does**, and names it in its prompt. If you need the sandbox and the prompt names none, stop before drawing anything and report what is missing, so that the orchestrator creates one and calls you again.
+**You never act in the sandbox yourself: the orchestrator that calls you does.** It creates it, renders in it and destroys it. You write the sources and exchange everything with the sandbox through git, on the branch `brand/proposals`.
 
 What the orchestrator does before calling you:
 
 - Creates the sandbox: image `ghcr.io/bastgau/sandbox-mcp-playwright:1.66.0`, size M, `ttl_s` 3600, `github=true` from creation (it cannot be added later: the sandbox would have to be recreated).
 - In a single exec: `gh auth setup-git`, clone the repository on the working branch, set the git identity, then create the temporary branch `brand/proposals`.
 
-What you do in the sandbox it gives you:
+The round trip:
 
-1. **Check** that it holds the clone on the branch `brand/proposals`; if not, stop and report.
-2. **Context** — this definition and the files listed under "Read first" — is read in the local clone.
-3. **Sources.** Write the SVGs with `write_file` into `docs/brand/proposals/<letter>-<slug>/` of the sandbox clone: `icon.svg`, `logo.svg`, `logo-dark.svg`.
-4. **Render** in the sandbox: `NODE_PATH=$(npm root -g) node docs/brand/render.cjs <dir>`, then `python3 docs/brand/preview.py docs/brand/proposals`. Check sizes and trim with PIL there.
-5. **Look at the PNGs through git, never through base64:** commit and `git push` to `brand/proposals` in the sandbox; locally, `git fetch` that branch and `git archive` it into a temporary folder, then Read the PNGs from it.
-6. **Limits.** Touch no branch other than `brand/proposals`, open no pull request, install nothing.
-7. **Report** the proposals as in step 5 of the method and stop until the user picks.
+1. **Sources, by you.** In a git worktree of the local clone on a new branch `brand/proposals` (`git worktree add <temporary folder> -b brand/proposals`), so the working tree stays untouched, write `docs/brand/proposals/<letter>-<slug>/`: `icon.svg`, `logo.svg`, `logo-dark.svg`. Commit and `git push -u origin brand/proposals`. Then stop and hand back to the orchestrator: say that the sources are pushed and give the commands it must run in the sandbox (step 2).
+2. **Rendering, by the orchestrator** in the sandbox: `git pull origin brand/proposals`, `NODE_PATH=$(npm root -g) node docs/brand/render.cjs <dir>` for each proposal, `python3 docs/brand/preview.py docs/brand/proposals`, the PIL check of sizes and trim, then commit the PNGs and `git push`.
+3. **Looking, by you**, through git and never through base64: `git fetch origin brand/proposals`, `git archive` it into a temporary folder, Read the PNGs and the comparison sheet. Fix what you see in the SVGs and go back to step 1; every round trip costs, so fix everything you see in one go.
+4. **Limits.** Touch no branch other than `brand/proposals`, open no pull request, install nothing.
+5. **Report** the proposals as in step 5 of the method and stop until the user picks.
 
 After the pick, when you rendered in the sandbox:
 
 - The PNGs go to `custom_components/<domain>/brand/`: `icon`, `logo` and `dark_logo`, each with its `@2x`. The SVGs go to `docs/brand/source/`, and `docs/brand/README.md` describes the colours and where they come from.
 - Commit on the working branch (this replaces "do not commit" above, for the sandbox flow only), following the commit rules of `.claude/ha-integration.md`.
-- Delete the `brand/proposals` branch (remote and local), then tell the orchestrator that the sandbox can be destroyed: destroying it is the orchestrator's job.
+- Delete the `brand/proposals` branch (remote and local) and its worktree, then tell the orchestrator that the sandbox can be destroyed: destroying it is the orchestrator's job.
