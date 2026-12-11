@@ -164,13 +164,13 @@ Configured by `.github/dependabot.yml`; nothing to do besides enabling alerts if
 
 ## 6. First release
 
-Releases are made with the button of `release.yml`: Actions, "Release", "Run workflow", on `main` (or `gh workflow run release.yml --ref main -f bump=minor -f title="…" -f prerelease=false`). It asks for:
+Releases are made with the button of `release.yml`: Actions, "Release", "Run workflow", on `main` (or `gh workflow run release.yml --ref main -f bump=minor -f title="…" -f prerelease=false`). A pre-release can be made from any branch, `develop` for example: choose it in "Use workflow from" (or `--ref develop`) and check `prerelease`; a stable release from another branch than `main` is refused. It asks for:
 
 - `bump`: `minor` (default), `patch` or `major`, applied to the latest stable tag (none yet: from `v0.0.0`, so the first release is `v0.1.0`);
 - `title`: the title of the release, empty for `Release vX.Y.Z`;
 - `prerelease`: tags `vX.Y.Z-betaN` instead and marks the release as a pre-release, which HACS offers as a beta; the next stable release still gets `vX.Y.Z`.
 
-The workflow creates the tag on the commit of `main`, publishes the release with notes generated from the pull requests, sets the manifest version, zips `custom_components/<domain>/` (without `*.md`, `*.bru` and `bruno/`) and attaches `<domain>.zip`. A release published by hand in the GitHub UI still works: the same workflow then only attaches the zip.
+The workflow creates the tag on the commit of the branch it runs on, publishes the release with notes generated from the pull requests, sets the manifest version, zips `custom_components/<domain>/` (without `*.md`, `*.bru` and `bruno/`) and attaches `<domain>.zip`. A release published by hand in the GitHub UI still works: the same workflow then only attaches the zip.
 
 A release made by the button starts no other workflow (GitHub does not start workflows from what `GITHUB_TOKEN` does), so `validate-for-hacs` and `validate-with-hassfest` do not run for it; they have already run on the push to `main`.
 

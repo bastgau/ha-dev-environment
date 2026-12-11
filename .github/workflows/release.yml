@@ -1,8 +1,9 @@
 ---
 name: "Release template"
 
-# Publishes a release of the template, by hand only: Actions > Release template > Run workflow, on main.
-# `bump` raises the latest stable vX.Y.Z tag; the tag is created on the commit of main and the release
+# Publishes a release of the template, by hand only: Actions > Release template > Run workflow, on main
+# (a pre-release: on any branch, to try a change with `copier update --vcs-ref vX.Y.Z-betaN`).
+# `bump` raises the latest stable vX.Y.Z tag; the tag is created on the commit of the branch it runs on and the release
 # gets notes generated from the pull requests. `title` names it (default: Release vX.Y.Z).
 # `prerelease` tags vX.Y.Z-betaN instead and marks the release as a pre-release: copier ignores
 # pre-releases unless asked (--prereleases), and template-update.yml applies stable tags only, so
@@ -40,11 +41,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: "Only from main"
+      - name: "Stable releases only from main"
         shell: "bash"
+        env:
+          PRERELEASE: "${{ inputs.prerelease }}"
         run: |
-          if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::error::a release is made from main (got $GITHUB_REF)"
+          # A pre-release can be made from any branch (develop, a feature branch) to try it out.
+          if [ "$PRERELEASE" != true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::a stable release is made from main (got $GITHUB_REF); check prerelease to release another branch"
             exit 1
           fi
 

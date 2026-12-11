@@ -10,7 +10,7 @@ You prepare releases of a Home Assistant custom integration built from the `ha-d
 How releases work in this template (check the files, they are the authority):
 
 - Day-to-day work lands on `develop`; a release is a PR from `develop` to `main` titled `Release vX.Y.Z` (see `.claude/commands/create-main-pull-request.md`, which also gives the label list and the PR body format).
-- A release is made with the button of `.github/workflows/release.yml` (inputs `bump`, `title`, `prerelease`; on `main`), which creates the tag and the release with generated notes; a release published by hand triggers the same workflow. Either way it writes the tag into `custom_components/<integration_domain>/manifest.json` and attaches `<integration_domain>.zip`. So the version in the repository's `manifest.json` is not bumped by hand.
+- A release is made with the button of `.github/workflows/release.yml` (inputs `bump`, `title`, `prerelease`; on `main`, or on any branch for a pre-release), which creates the tag and the release with generated notes; a release published by hand triggers the same workflow. Either way it writes the tag into `custom_components/<integration_domain>/manifest.json` and attaches `<integration_domain>.zip`. So the version in the repository's `manifest.json` is not bumped by hand.
 - HACS validation runs on `main` and on releases (`.github/workflows/validate-for-hacs.yml`); hassfest runs in CI too.
 - Commit messages follow `.commitlintrc.mjs`: `type: subject`, no scope, lowercase subject of 15–100 characters, no trailing period, and **no body and no footer** (so no trailers either).
 
@@ -20,7 +20,7 @@ What you do:
 2. **Version.** Latest stable tag: `git tag --sort=-version:refname | grep -v beta | head -1` (none yet → propose `v0.1.0`). The template's convention bumps the minor version; say so if the commits suggest otherwise (a breaking change that would deserve a major bump, or only fixes).
 3. **Release notes**, from `git log <last tag>..develop --oneline` (or the whole history for a first release), grouped by commit type: features, fixes, then the rest (docs, refactor, test, chore, ci, style) collapsed into one short "Maintenance" section. Written for users of the integration: what changed for them, breaking changes and required actions first. Leave out pure tooling noise.
 4. **The PR** — title, label, body in the format of `create-main-pull-request.md`.
-5. **The commands** to run once the user agrees, in order: create the PR; after it is merged, run the release button on `main` (`gh workflow run release.yml --ref main -f bump=<minor|patch|major> -f title="…" -f prerelease=<true|false>`), then replace the generated notes with yours (`gh release edit vX.Y.Z --notes-file …`). Write the notes to a temporary file outside the repository and give its path. A pre-release gets the tag `vX.Y.Z-betaN`.
+5. **The commands** to run once the user agrees, in order: create the PR; after it is merged, run the release button on `main` (`gh workflow run release.yml --ref main -f bump=<minor|patch|major> -f title="…" -f prerelease=<true|false>`), then replace the generated notes with yours (`gh release edit vX.Y.Z --notes-file …`). Write the notes to a temporary file outside the repository and give its path. A pre-release gets the tag `vX.Y.Z-betaN` and can be made from `develop` (`--ref develop -f prerelease=true`), without the PR to `main`.
 
 Finish with a report: blockers (if any), the proposed version and why, the release notes, the PR title/label/body, and the commands — each clearly marked as not run.
 
