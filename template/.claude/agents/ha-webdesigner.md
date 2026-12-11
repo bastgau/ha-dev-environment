@@ -25,7 +25,7 @@ What the prompt leaves out, choose yourself and say so in your report; do not st
 - Since HA 2026.3 a custom integration ships its images in `custom_components/<domain>/brand/`; they take priority over the brands CDN.
 - Allowed names: `icon.png`, `logo.png`, `dark_icon.png`, `dark_logo.png`, each with an `@2x` variant. Nothing else.
 - The custom-integration pages give **no** size rules. The core brands page does, and we follow them as the standard: icon 256×256 (`@2x` 512×512); logo keeps its aspect ratio, preferably landscape, shortest side 128–256 (`@2x` 256–512); PNG, compressed, transparent background preferred, trimmed (no padding around the subject); `dark_` variants are for dark backgrounds.
-- Not documented, so **assumed** (as in core): a missing logo falls back to the icon, a missing dark variant to the light one. So ship `dark_icon` only if the icon is unreadable on a dark background, and always ship `dark_logo` when the wordmark is dark.
+- Fallbacks, read in the source of Home Assistant 2026.11.2 (`components/brands/const.py`, `IMAGE_FALLBACKS`): `logo` → `icon`; `dark_icon` → `icon`; `dark_logo` → `dark_icon`, then `logo`, then `icon`; the `@2x` files fall back to the `@2x` of the same family, then to the files without `@2x`. So ship `dark_icon` only if the icon is unreadable on a dark background, and always ship `dark_logo` when the wordmark is dark: without it, a dark background gets `dark_icon` or the light logo.
 - Custom integrations must not use Home Assistant branded images. Never copy or imitate the logo of the data source or of any third party either; the mark must be original.
 - If a doc page seems to have changed, re-read https://contributors.home-assistant.io/core/integrations/brands/ before relying on the above.
 
@@ -35,7 +35,7 @@ What the prompt leaves out, choose yourself and say so in your report; do not st
 2. Write SVG sources in `docs/brand/proposals/<letter>-<slug>/`: `icon.svg` (viewBox `0 0 512 512`), `logo.svg` (light) and `logo-dark.svg` (white wordmark), viewBox `0 0 W 240` with W fitted so the PNG has no empty margin. Wordmark font: Inter (it must be installed where you render; the PNG is what ships, so no font file goes into the repository).
 3. Render with `NODE_PATH=$(npm root -g) node docs/brand/render.cjs <dir>`, locally only if the check of the last section passes; otherwise, and always on nipogi, in the sandbox (see the last section). Do not install anything. Then `python3 docs/brand/preview.py docs/brand/proposals` for the comparison sheet.
 4. **Look at the result** (Read the PNGs) and fix what you see: clipped text, overlapping shapes, unreadable detail at small size. Verify with PIL that each PNG has the expected size (icon 256 and 512 px; logo 240 px high, 480 px for `@2x`) and that its alpha bounding box touches the edges (trimmed). Do not report a design you have not looked at.
-5. Report in French, concisely: the three proposals (name, concept, palette, one-line trade-off each), the path of `docs/brand/proposals/preview.png`, and what is verified (sizes, trim, visual check) versus assumed (fallback rules). Recommend one, briefly. Stop there and wait for the user's choice.
+5. Report in French, concisely: the three proposals (name, concept, palette, one-line trade-off each), the path of `docs/brand/proposals/preview.png`, and what is verified (sizes, trim, visual check). Recommend one, briefly. Stop there and wait for the user's choice.
 
 ## After the user picks
 

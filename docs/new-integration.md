@@ -46,7 +46,7 @@ Run these steps in a console on your host system, not in a container. The only p
 
    With `has_card` the project also gets `custom_components/<domain>/card.py` (it serves the card and adds it to every dashboard, from `async_setup` in `__init__.py`), the placeholder `custom_components/<domain>/frontend/<domain-with-dashes>-card.js` to replace with your card, `"after_dependencies": ["frontend", "http"]` in `manifest.json` and `tests/test_card.py`. They are seeded once, like the rest of the skeleton. The card's JavaScript tests come with it and are kept in step by `copier update`: `tests/test_card_js.py` runs every `tests/js/*.test.mjs` under Node's own test runner (skipped where Node is missing; CI sets Node up), `tests/js/browser.mjs` gives them the few browser globals a card touches while it loads, and `tests/js/card_registration.test.mjs` checks that loading the card twice registers each element once, which still holds once the placeholder is replaced. Add your card's own tests next to it. The JavaScript lint (`scripts/lint js`, `eslint.config.mjs`) and its CI job are always there and do nothing while the repository has no JavaScript.
 
-   Commit `.copier-answers.yml` along with the generated files: `copier update` needs it.
+   Commit `.copier-answers.yml` along with the generated files: `copier update` needs it. Copier does not generate `uv.lock`, and the `lint` and `test` workflows install with `uv sync --frozen`, which fails without it: run `uv lock` and commit `uv.lock` too.
 
 5. Put your GitHub token in `.devcontainer/.env` (`GITHUB_PERSONAL_ACCESS_TOKEN=...`; the file is gitignored), then start the devcontainer (VS Code, "Reopen in Container"). Everything else is in it: later template changes come with `uvx --from copier copier update`.
 
@@ -184,7 +184,7 @@ A release made by the button starts no other workflow (GitHub does not start wor
 ## Quick checklist
 
 - [ ] Repository created, `uvx --from copier copier copy gh:bastgau/ha-dev-environment .` run with real `github_owner`, `author_name`, `author_email`
-- [ ] `.copier-answers.yml` committed
+- [ ] `.copier-answers.yml` and `uv.lock` (`uv lock`) committed
 - [ ] Generated `manifest.json` adjusted (`iot_class`, `integration_type`, `requirements`), `README.md` completed, `CLAUDE.md` filled in
 - [ ] Devcontainer opens, `scripts/lint` and `scripts/test` pass
 - [ ] Description set
