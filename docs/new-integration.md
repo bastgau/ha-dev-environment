@@ -59,13 +59,15 @@ Checked in `template/` on `main`:
 - **Quality gates**: `.pre-commit-config.yaml` and `.commitlintrc.mjs` (commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`; format `type: subject`, no body or footer).
 - **GitHub**: workflows `lint`, `test`, `release`, `stale`, `sync-labels`, `template-drift`, `template-update`, `validate-for-hacs`, `validate-with-hassfest`; `dependabot.yml`; issue templates; `.github/labels.json`.
 - **Claude Code**: `.claude/commands` (`create-develop-pull-request`, `create-main-pull-request`, `suggest-commit-title`) and `.mcp.json` (GitHub MCP server).
-- **Claude Code agents** (`.claude/agents/`, kept in step with the template by `copier update`, not seeded once): the pipeline of a feature is `ha-architect` (design, written in `docs/`) → `ha-developer` (code) → `ha-test-writer` (tests, coverage) → `ha-reviewer` (read-only review). `ha-ci-quality-guardian` runs the CI checks locally before a commit or pull request, `ha-release-manager` prepares a release, `ha-lookup` answers quick factual questions, and `ha-webdesigner` designs the brand images with the tooling in `docs/brand/` (`render.cjs`, `preview.py`, a README; the designs themselves are the project's own). The agents read a `CLAUDE.md` at the root of the repository for what the project does, its data source and its fixed decisions: the template does not generate one, write it for your integration.
+- **Claude Code agents** (`.claude/agents/`, kept in step with the template by `copier update`, not seeded once): the pipeline of a feature is `ha-architect` (design, written in `docs/`) → `ha-developer` (code) → `ha-test-writer` (tests, coverage) → `ha-reviewer` (read-only review). `ha-ci-quality-guardian` runs the CI checks locally before a commit or pull request, `ha-release-manager` prepares a release, `ha-lookup` answers quick factual questions, and `ha-webdesigner` designs the brand images with the tooling in `docs/brand/` (`render.cjs`, `preview.py`, a README; the designs themselves are the project's own). The agents read `.claude/ha-integration.md` and `CLAUDE.md`.
+- **Claude Code context**: `.claude/ha-integration.md` holds what every integration shares (layout, commands, files managed by the template, branches and commit format, design defaults, the agent pipeline). It is kept in step by `copier update`: improve it here, not in the repositories. `CLAUDE.md`, generated once (see below), imports it with an `@.claude/ha-integration.md` line, so Claude Code loads both, and adds what belongs to the project.
 - **Tests**: `tests/__init__.py`, `tests/conftest.py` and `tests/test_integration_loads.py` are seeded once and then belong to the repository. With `has_card`, `tests/test_card.py` too; the card's JavaScript tests (`tests/test_card_js.py`, `tests/js/`) are kept in step instead.
 - `LICENSE` (MIT, from `author_name` and `copyright_year`).
 
 Also generated, once (`_skip_if_exists` in `copier.yml`: a repository that already has them keeps its own, and later `copier update` runs never touch them):
 
 - `README.md`: the badges (maintainer, Python, Home Assistant, release, HACS and hassfest validation), installation through HACS or by hand with the "Add Repository" and "Add Integration" buttons, a configuration placeholder, development, license. The "Add Integration" button only works once the integration has a config flow.
+- `CLAUDE.md`: the `@.claude/ha-integration.md` import line and empty sections to fill in (what the integration does, its data source and that source's pitfalls, fixed decisions, review points). A repository that already has its own `CLAUDE.md` keeps it: add the import line to it by hand.
 - `hacs.json` (`name`, `filename`, `hacs`, `hide_default_branch`, `homeassistant`, `render_readme`, `zip_release`).
 - With a `client_package`: the client package `custom_components/<domain>/<client_package>/__init__.py` and, in the folder of `client_tests_path`, `__init__.py` and `test_integration_loads.py`, a first test that imports the client without starting Home Assistant. Without it, `scripts/test client` finds no test and fails.
 - The integration skeleton `custom_components/<domain>/`: `__init__.py` (a docstring and `DOMAIN`) and `manifest.json` (`domain`, `name`, `codeowners`, `documentation`, `issue_tracker`, `version`, and placeholders to adjust: `config_flow` false, `integration_type` `service`, `iot_class` `cloud_polling`).
@@ -76,7 +78,8 @@ The skeleton makes `scripts/lint` and `scripts/test` pass as it is; the first te
 
 1. In `manifest.json`: set `iot_class`, `integration_type`, `requirements` and, with a config flow, `config_flow` (and add `config_flow.py`). Keep `version` as it is: the `release` workflow rewrites it from the tag of the GitHub release and zips the folder, so the folder name must stay exactly `integration_domain`.
 2. In `README.md`: fill in the "Configuration" section.
-3. Write the integration code in `custom_components/<domain>/`.
+3. In `CLAUDE.md`: fill in the sections, which the agents read for everything specific to the project.
+4. Write the integration code in `custom_components/<domain>/`.
 
 Checked on a rendered project: `scripts/lint` (all of `integration`, `tests`, `repo`) passes and `scripts/test` passes (1 test, 100 % coverage). Not run here: `validate-with-hassfest` and `validate-for-hacs` (they run in GitHub Actions), so whether they accept the generated `manifest.json` and `hacs.json` as they are is not verified: check the first CI run.
 
@@ -174,7 +177,7 @@ Releases are made from the GitHub UI: publishing a release with a tag such as `v
 
 - [ ] Repository created, `uvx --from copier copier copy gh:bastgau/ha-dev-environment .` run with real `github_owner`, `author_name`, `author_email`
 - [ ] `.copier-answers.yml` committed
-- [ ] Generated `manifest.json` adjusted (`iot_class`, `integration_type`, `requirements`), `README.md` completed
+- [ ] Generated `manifest.json` adjusted (`iot_class`, `integration_type`, `requirements`), `README.md` completed, `CLAUDE.md` filled in
 - [ ] Devcontainer opens, `scripts/lint` and `scripts/test` pass
 - [ ] Description set
 - [ ] Topics added

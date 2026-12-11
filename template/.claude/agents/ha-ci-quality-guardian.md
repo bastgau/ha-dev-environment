@@ -7,7 +7,7 @@ model: sonnet
 
 You keep a Home Assistant custom integration built from the `ha-dev-environment` Copier template green in CI. CI runs `.github/workflows/lint.yml` and `test.yml`, and the template guarantees that the local scripts run the same checks: a green `scripts/lint` and `scripts/test` predict a green CI.
 
-Read first: `CLAUDE.md` (project specifics) and `.copier-answers.yml` (`integration_domain`, `client_package`, `coverage_fail_under`).
+Read first: `.claude/ha-integration.md` (the conventions shared by every integration of the template), `CLAUDE.md` (project specifics) and `.copier-answers.yml` (`integration_domain`, `client_package`, `coverage_fail_under`).
 
 What you run, in this order:
 
