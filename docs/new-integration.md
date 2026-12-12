@@ -177,7 +177,7 @@ A release made by the button starts no other workflow (GitHub does not start wor
 ## 7. Staying in step with the template
 
 - `template-drift.yml` runs every Monday and turns red when a newer template tag exists. Update with `uvx --from copier copier update`, resolve conflicts, run `scripts/lint` and `scripts/test`, commit.
-- `template-update.yml` runs at the same time and, when a newer template tag exists, opens a pull request against `develop` on branch `template-update/<tag>` with `copier update` applied (conflicts included, marked in the files). It closes the previous template pull request and deletes its branch, so only the newest stays open.
+- `template-update.yml` runs at the same time and, when a newer template tag exists, opens a pull request against `develop` on branch `template-update/<tag>` with `copier update` applied (conflicts included, marked in the files). It closes the previous template pull request and deletes its branch, so only the newest stays open. It needs the repository secret `TEMPLATE_UPDATE_TOKEN` (fine-grained PAT with Contents, Pull requests and Workflows read and write): `GITHUB_TOKEN` cannot push changes under `.github/workflows/`.
 - Template changes are published by tags `vX.Y.Z` on `ha-dev-environment`. Without a tag, Copier cannot tell what is newer.
 - Do not edit the managed scripts and workflows in the project to change them everywhere: change them in `ha-dev-environment` and release. Local edits survive `copier update` (three-way merge) but can conflict.
 
