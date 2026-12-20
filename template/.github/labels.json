@@ -73,5 +73,10 @@
     "name": "issue:documentation",
     "color": "0075ca",
     "description": "Improvements or additions to documentation"
+  },
+  {
+    "name": "no-attention",
+    "color": "c5def5",
+    "description": "Ignored by GitHub Repositories: never makes the repository need attention"
   }
 ]
