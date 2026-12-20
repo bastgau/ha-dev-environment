@@ -95,7 +95,7 @@ jobs:
           echo "TITLE=${TITLE:-Release $tag}" >> "$GITHUB_ENV"
 
       - name: "Create the tag and the release"
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: "${{ env.TAG }}"
           target_commitish: "${{ github.sha }}"
