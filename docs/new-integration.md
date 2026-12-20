@@ -138,13 +138,13 @@ Not checked: whether `validate-for-hacs` requires a description or topics. HACS'
 
 ### 5.3 Labels (pull requests and issues)
 
-`.github/labels.json` holds the 15 reference labels: 9 `pr:*` (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci/cd`, `release`) and 6 `issue:*` (`bug`, `enhancement`, `triage`, `stale`, `question`, `documentation`). The `sync-labels.yml` workflow creates them, or updates their colour and description:
+`.github/labels.json` holds the 16 reference labels: 9 `pr:*` (`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci/cd`, `release`), 6 `issue:*` (`bug`, `enhancement`, `triage`, `stale`, `question`, `documentation`) and `no-attention` (ignored by the GitHub Repositories integration: an issue or pull request carrying it never makes the repository need attention). The `sync-labels.yml` workflow creates them, or updates their colour and description:
 
 1. It runs on its own when a push changes `.github/labels.json` or `.github/workflows/sync-labels.yml`, so the push of the generated files normally triggers it (assumption from the `paths` filter, not run on a new repository).
 2. Otherwise run it by hand: Actions, "Sync labels", "Run workflow", or `gh workflow run sync-labels.yml --repo <owner>/ha-<domain>`.
 3. Check the result: Issues, Labels, or `gh api repos/<owner>/ha-<domain>/labels --paginate --jq '.[].name'`.
 
-The workflow never deletes a label. A new repository comes with GitHub's default labels (`bug`, `enhancement`, `documentation`, `question`, `good first issue`, `help wanted`, `wontfix`, `duplicate`, `invalid`): delete them if you want exactly the 14 reference labels.
+The workflow never deletes a label. A new repository comes with GitHub's default labels (`bug`, `enhancement`, `documentation`, `question`, `good first issue`, `help wanted`, `wontfix`, `duplicate`, `invalid`): delete them if you want exactly the 16 reference labels.
 
 ```bash
 for l in bug enhancement documentation question "good first issue" "help wanted" wontfix duplicate invalid; do
@@ -189,7 +189,7 @@ A release made by the button starts no other workflow (GitHub does not start wor
 - [ ] Devcontainer opens, `scripts/lint` and `scripts/test` pass
 - [ ] Description set
 - [ ] Topics added
-- [ ] Labels synced (14 `pr:*` and `issue:*`), default GitHub labels removed
+- [ ] Labels synced (the 16 reference labels), default GitHub labels removed
 - [ ] `develop` branch created
 - [ ] CI green (lint, test, hassfest, HACS)
 - [ ] First release `v0.1.0` published
