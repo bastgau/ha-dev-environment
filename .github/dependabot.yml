@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/template"
+    schedule:
+      interval: cron
+      cronjob: "0 9 3,18 * *"
+    labels:
+      - "pr:ci/cd"
+    commit-message:
+      prefix: "ci"
