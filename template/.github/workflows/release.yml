@@ -91,7 +91,7 @@ jobs:
           if [ "$PRERELEASE" = true ]; then
             # Betas already tagged in the former vX.Y.Z-betaN format count too: same version for PEP 440.
             last="$(git tag --list "$tag*" | sed -nE "s/^$tag(-beta|b)([0-9]+)$/\2/p" | sort -n | tail -1)"
-            tag="${tag}b$((${last:-0} + 1))"
+            tag="${tag}b$((${last:--1} + 1))"
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
             echo "::error::$tag is already released"
