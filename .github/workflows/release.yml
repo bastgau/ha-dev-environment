@@ -2,10 +2,10 @@
 name: "Release template"
 
 # Publishes a release of the template, by hand only: Actions > Release template > Run workflow, on main
-# (a pre-release: on any branch, to try a change with `copier update --vcs-ref vX.Y.Z-betaN`).
+# (a pre-release: on any branch, to try a change with `copier update --vcs-ref vX.Y.ZbN`).
 # `bump` raises the latest stable vX.Y.Z tag; the tag is created on the commit of the branch it runs on and the release
 # gets notes generated from the pull requests. `title` names it (default: Release vX.Y.Z).
-# `prerelease` tags vX.Y.Z-betaN instead and marks the release as a pre-release: copier ignores
+# `prerelease` tags vX.Y.ZbN instead and marks the release as a pre-release: copier ignores
 # pre-releases unless asked (--prereleases), and template-update.yml applies stable tags only, so
 # the repositories built from the template are not moved to it.
 on:
@@ -24,7 +24,7 @@ on:
         type: "string"
         required: false
       prerelease:
-        description: "Pre-release (tag vX.Y.Z-betaN, ignored by copier update)"
+        description: "Pre-release (tag vX.Y.ZbN, ignored by copier update)"
         type: "boolean"
         default: false
 
@@ -83,8 +83,9 @@ jobs:
           esac
           tag="v$major.$minor.$patch"
           if [ "$PRERELEASE" = true ]; then
-            betas="$(git tag --list "$tag-beta*" | grep -cE "^$tag-beta[0-9]+$" || true)"
-            tag="$tag-beta$((betas + 1))"
+            # Betas already tagged in the former vX.Y.Z-betaN format count too: same version for PEP 440.
+            last="$(git tag --list "$tag*" | sed -nE "s/^$tag(-beta|b)([0-9]+)$/\2/p" | sort -n | tail -1)"
+            tag="${tag}b$((${last:-0} + 1))"
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
             echo "::error::$tag is already released"

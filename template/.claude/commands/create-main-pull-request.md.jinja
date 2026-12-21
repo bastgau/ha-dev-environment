@@ -18,7 +18,7 @@ Prepare and create a pull request from `develop` to `main`.
    - `pr:style` - code style
    - `pr:test` - tests
 5. The PR title is always `Release vX.Y.Z` where the version is determined by:
-   - Running `git tag --sort=-version:refname | grep -v beta | head -1` to get the latest stable tag
+   - Running `git tag --list 'v*' --sort=-version:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1` to get the latest stable tag
    - Incrementing the minor version (e.g. `v0.3.0` → `v0.4.0`)
 6. Write a PR body with the following format:
 
