@@ -6,7 +6,7 @@ name: "Release"
 #   `bump` raises the latest stable vX.Y.Z tag (none yet: from v0.0.0), creates the tag on
 #   the commit of the branch it runs on and
 #   publishes the release with notes generated from the pull requests. `title` names it
-#   (default: Release vX.Y.Z). `prerelease` tags vX.Y.Z-betaN instead, marks the release
+#   (default: Release vX.Y.Z). `prerelease` tags vX.Y.ZbN instead, marks the release
 #   as a pre-release (HACS offers it as a beta) and leaves the next stable version as it is;
 # - a release published by hand in the GitHub UI, as before.
 # The button cannot hand over to a second workflow: a release created with
@@ -27,7 +27,7 @@ on:
         type: "string"
         required: false
       prerelease:
-        description: "Pre-release (tag vX.Y.Z-betaN, offered by HACS as a beta)"
+        description: "Pre-release (tag vX.Y.ZbN, offered by HACS as a beta)"
         type: "boolean"
         default: false
   release:
@@ -89,8 +89,9 @@ jobs:
           esac
           tag="v$major.$minor.$patch"
           if [ "$PRERELEASE" = true ]; then
-            betas="$(git tag --list "$tag-beta*" | grep -cE "^$tag-beta[0-9]+$" || true)"
-            tag="$tag-beta$((betas + 1))"
+            # Betas already tagged in the former vX.Y.Z-betaN format count too: same version for PEP 440.
+            last="$(git tag --list "$tag*" | sed -nE "s/^$tag(-beta|b)([0-9]+)$/\2/p" | sort -n | tail -1)"
+            tag="${tag}b$((${last:-0} + 1))"
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
             echo "::error::$tag is already released"

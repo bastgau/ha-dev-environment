@@ -168,7 +168,7 @@ Releases are made with the button of `release.yml`: Actions, "Release", "Run wor
 
 - `bump`: `minor` (default), `patch` or `major`, applied to the latest stable tag (none yet: from `v0.0.0`, so the first release is `v0.1.0`);
 - `title`: the title of the release, empty for `Release vX.Y.Z`;
-- `prerelease`: tags `vX.Y.Z-betaN` instead and marks the release as a pre-release, which HACS offers as a beta; the next stable release still gets `vX.Y.Z`.
+- `prerelease`: tags `vX.Y.ZbN` instead and marks the release as a pre-release, which HACS offers as a beta; the next stable release still gets `vX.Y.Z`.
 
 The workflow creates the tag on the commit of the branch it runs on, publishes the release with notes generated from the pull requests, sets the manifest version, zips `custom_components/<domain>/` (without `*.md`, `*.bru` and `bruno/`) and attaches `<domain>.zip`. A release published by hand in the GitHub UI still works: the same workflow then only attaches the zip.
 
