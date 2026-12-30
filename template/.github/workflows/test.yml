@@ -19,6 +19,7 @@ jobs:
   changes:
     name: "changes"
     runs-on: "ubuntu-latest"
+    timeout-minutes: 15
     permissions:
       contents: read
       # dorny/paths-filter lists the files of the pull request through the API.
@@ -70,6 +71,7 @@ jobs:
     needs: "changes"
     if: "needs.changes.outputs.python == 'true' && needs.changes.outputs.scopes != '[]'"
     runs-on: "ubuntu-latest"
+    timeout-minutes: 15
     permissions:
       # The workflow grants nothing by default; a private repository cannot be checked out without it.
       contents: read

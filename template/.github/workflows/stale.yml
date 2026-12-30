@@ -13,6 +13,7 @@ jobs:
   stale_action:
     if: github.event_name != 'issue_comment'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       issues: write
 
@@ -38,6 +39,7 @@ jobs:
       contents: read #  for actions/checkout
       issues: write #  to edit issues label
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
